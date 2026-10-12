@@ -123,8 +123,29 @@ fn startup_file() -> Option<String> {
         .map(|p| p.to_string_lossy().into_owned())
 }
 
+/// Give the process the same AppUserModelID the installer writes into its shortcuts.
+///
+/// The taskbar groups windows by this ID, not by exe path. Launched from the pinned
+/// shortcut, Windows hands the process the shortcut's ID; launched by double-clicking
+/// a .md, there is no shortcut, Windows derives an ID from the exe path, and the
+/// window gets its own taskbar button next to the pinned one. Must run before any
+/// window exists.
+#[cfg(windows)]
+fn set_app_user_model_id(id: &str) {
+    use windows_sys::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID;
+    let wide: Vec<u16> = id.encode_utf16().chain(std::iter::once(0)).collect();
+    unsafe {
+        SetCurrentProcessExplicitAppUserModelID(wide.as_ptr());
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let context = tauri::generate_context!();
+    // The installer stamps the bundle identifier on its shortcuts (dev.blockmd.app).
+    #[cfg(windows)]
+    set_app_user_model_id(&context.config().identifier);
+
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
@@ -147,6 +168,6 @@ pub fn run() {
             }
             Ok(())
         })
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running tauri application");
 }
