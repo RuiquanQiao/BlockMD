@@ -4,7 +4,7 @@
  * Matched on `event.code`, not `event.key`: with Shift held, the key for Digit1 is "!"
  * on a US layout and something else on others, while the physical key is stable.
  *
- * Moving a block re-inserts the *same* node object, so identity reconciliation keeps
+ * Moving a block re-inserts the *same* node object, so change detection by reference equality keeps
  * its original bytes — like dragging, moving with the keyboard re-serializes nothing.
  */
 

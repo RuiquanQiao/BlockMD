@@ -1,8 +1,8 @@
 /**
- * The editor's first document, built from the splice layer's tree (app/editor/
+ * The editor's first document, built from the save layer's tree (app/editor/
  * reuse-parse.js), must be the same document Milkdown gets by parsing the text itself —
  * over every fixture and every real-world README. If this ever fails, the two parsers
- * disagree about some input: exactly what iron rule 2 forbids, found here instead of by
+ * disagree about some input: exactly what invariant 2 forbids, found here instead of by
  * a user.
  */
 
@@ -70,7 +70,7 @@ test('the reused tree gives the same editor document as a second parse', async (
   }
 });
 
-test('the splice layer\'s tree is left untouched (it keeps references into it)', async () => {
+test('the save layer\'s tree is left untouched (it keeps references into it)', async () => {
   const src = '# Title\n\nline one\nline two\n\n<div>html</div>\n\n1. a\n2. b\n';
   const md = new MdDoc(src);
   const before = JSON.stringify(md.tree);

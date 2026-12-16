@@ -74,7 +74,7 @@ test('integration · alignment invariant across fixtures', async (t) => {
 
 test('integration · front matter tokenizes identically on both sides', async () => {
   // Regression lock: without remark-frontmatter the editor reads `---` as a thematic
-  // break and skews against the splice layer's single yaml node.
+  // break and skews against the save layer's single yaml node.
   const src = '---\ntitle: Test\ntags: [a, b]\n---\n\n# Body\n\nSome text.\n';
   const doc = new MdDoc(src);
   const ed = await load(doc.body);
@@ -87,7 +87,7 @@ test('integration · front matter tokenizes identically on both sides', async ()
   }
 });
 
-test('integration · the safety gate actually fires (deliberate skew)', async () => {
+test('integration · the pre-save check actually fires (deliberate skew)', async () => {
   // The most important assertion in the whole suite: not that aligned input works,
   // but that misaligned input is stopped. Omit alignmentPlugins on purpose.
   const src = '---\ntitle: Test\n---\n\n# Body\n';
@@ -104,7 +104,7 @@ test('integration · the safety gate actually fires (deliberate skew)', async ()
     editor.action((ctx) => { types = readTopLevelTypes(ctx); });
 
     const mapping = buildMapping(doc.blocks, types);
-    assert.equal(mapping.ok, false, 'skew went undetected — the safety gate is broken');
+    assert.equal(mapping.ok, false, 'skew went undetected — the pre-save check is broken');
     assert.ok(
       mapping.reason === 'count-skew' || mapping.reason === 'type-mismatch',
       `expected count-skew or type-mismatch, got ${mapping.reason}`,
@@ -125,7 +125,7 @@ test('integration · link definitions are absent from PM but never lost', async 
   const ed = await load(doc.body);
   try {
     assert.equal(ed.types.length, 2, 'the editor should see only two paragraphs');
-    assert.equal(doc.blocks.length, 3, 'the splice layer should see three blocks');
+    assert.equal(doc.blocks.length, 3, 'the save layer should see three blocks');
 
     const mapping = buildMapping(doc.blocks, ed.types);
     assert.equal(mapping.ok, true);

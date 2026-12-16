@@ -11,7 +11,7 @@
  *
  * Fidelity note: converting, duplicating or deleting never touches any *other*
  * block. The converted block is a new node and gets serialized fresh; a duplicate is
- * the same node object inserted twice, so identity reconciliation keeps the original's
+ * the same node object inserted twice, so change detection by reference equality keeps the original's
  * bytes and serializes only the copy.
  */
 

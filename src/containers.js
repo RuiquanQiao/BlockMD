@@ -21,11 +21,11 @@
  * GitHub renders the first as a real toggle; everywhere else columns degrade to
  * stacked content (ADR-004). In mdast, though, each is several *sibling* nodes — html,
  * content, html — so an editor that showed them as one block would have one top-level
- * node where the splice layer has several, and the mapping would skew (iron rule 2).
+ * node where the save layer has several, and the mapping would skew (invariant 2).
  *
  * `groupContainers` therefore regroups those siblings into a single `bmdToggle` or
  * `bmdRow` node spanning the same source range, and it runs on **both** sides: the
- * splice layer (via remark-config's parseMarkdown) and the editor (via the remark
+ * save layer (via remark-config's parseMarkdown) and the editor (via the remark
  * plugin in milkdown-adapter.js). Each part's content is kept as its raw source text,
  * so an untouched part is written back byte for byte even when its sibling changed.
  *

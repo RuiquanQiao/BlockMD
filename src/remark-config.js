@@ -1,9 +1,9 @@
 /**
  * Single source of truth for the remark configuration.
  *
- * The splice layer and the editor MUST use the exact same set of remark extensions.
+ * The save layer and the editor MUST use the exact same set of remark extensions.
  * The moment their tokenization diverges, mdast top-level nodes stop lining up with
- * ProseMirror top-level nodes — and a skewed mapping means the splice layer writes
+ * ProseMirror top-level nodes — and a skewed mapping means the save layer writes
  * block A's original bytes into block B's position. Silent data corruption.
  *
  * A real example that was measured: with frontmatter enabled on the splice side but

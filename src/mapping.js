@@ -6,7 +6,7 @@
  *   - `definition` (link definitions, `[ref]: url`) does not exist on the PM side at
  *     all — 79 occurrences
  *   - `html` blocks are folded into `paragraph` — 49 occurrences
- * Aligning by index would make the splice layer write block A's bytes into block B's
+ * Aligning by index would make the save layer write block A's bytes into block B's
  * position. Silent data corruption.
  *
  * Two lines of defence:
@@ -43,7 +43,7 @@ export const MDAST_TO_PM = Object.freeze({
 });
 
 /**
- * mdast top-level types the editor never renders; the splice layer owns them.
+ * mdast top-level types the editor never renders; the save layer owns them.
  *
  * Note: you cannot handle these by "mounting the plugin and letting the editor drop
  * them". Milkdown throws `Cannot match target parser for node` for any mdast type
@@ -121,7 +121,7 @@ export function buildMapping(blocks, pmTypeNames) {
 }
 
 /**
- * Safety gate, evaluated before every save.
+ * Pre-save check, evaluated before every save.
  *
  * When the mapping is unusable we must **never** keep writing bytes by position —
  * that puts content in the wrong place. The correct degradation is to abandon

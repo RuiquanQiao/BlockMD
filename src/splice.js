@@ -1,9 +1,11 @@
 /**
- * Surgical splice layer.
+ * Save layer: format-preserving save for Markdown.
  *
  * Core principle: the AST is used to **locate** blocks, never to **produce** output.
  * Untouched blocks are copied byte-for-byte from the source; only edited blocks are
- * re-serialized.
+ * re-serialized. This is the approach format-preserving tools take for other formats,
+ * e.g. recast for JavaScript ("reprints only those parts of the syntax tree that you
+ * modify") and tomlkit for TOML.
  *
  * This module has no ProseMirror dependency and can be tested standalone.
  */
@@ -72,7 +74,7 @@ export function inferOptions(raw) {
  * The editor's serializer has one fixed style (`*` bullets, among others), so a block
  * the user edited would otherwise come back in that style rather than the author's —
  * ticking one checkbox in a `-` list rewrote every bullet in it. Parsing and printing
- * go through remark-config, the same as everything else here (iron rule 2).
+ * go through remark-config, the same as everything else here (invariant 2).
  *
  * @param {string} text Markdown produced by the editor for one block
  * @param {string} styleSource The block it replaces, or the whole document for a new one
@@ -85,7 +87,7 @@ export function restyle(text, styleSource) {
 }
 
 /**
- * A Markdown document as seen by the splice layer.
+ * A Markdown document as seen by the save layer.
  *
  * Three details carry the byte safety:
  *   1. The BOM must be stripped before parsing — otherwise every offset shifts by one

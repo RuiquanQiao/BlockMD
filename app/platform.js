@@ -10,7 +10,7 @@
  *
  *   1. `Blob.text()` performs "UTF-8 decode", which **strips a leading BOM**. A file
  *      that had one would come back without it and be saved without it — a one-byte
- *      diff the splice layer never gets a chance to prevent, because it never sees
+ *      diff the save layer never gets a chance to prevent, because it never sees
  *      the BOM. `TextDecoder` with `ignoreBOM: true` keeps it as U+FEFF, which is
  *      exactly what `MdDoc` expects.
  *
@@ -28,7 +28,7 @@ export const isDesktop =
   typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
 /**
- * Decode file bytes into the string the splice layer works on.
+ * Decode file bytes into the string the save layer works on.
  * @param {Uint8Array} bytes
  * @returns {string}
  */

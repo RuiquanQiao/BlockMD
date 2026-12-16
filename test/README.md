@@ -21,8 +21,8 @@ npm test
 | 1 | `fidelity.test.js` | `sha256(save(open(md))) === sha256(md)` |
 | 2 | `fidelity.test.js` | Dirtying one block leaves every other byte untouched |
 | 3 | `fidelity.test.js` | Edited blocks keep their spelling (`-` stays `-`, `~~~` stays `~~~`) |
-| — | `reconcile.test.js` | Identity reconciliation, hidden-block placement, zero-normalization reorder |
-| — | `mapping.test.js` | mdast ↔ ProseMirror mapping and its safety gate |
+| — | `reconcile.test.js` | Change detection by reference equality, hidden-block placement, zero-normalization reorder |
+| — | `mapping.test.js` | mdast ↔ ProseMirror mapping and its pre-save check |
 | — | `integration.test.js` | The same invariants against a real Milkdown instance |
 | — | `corpus.test.js` | 14 real-world READMEs, ~98,000 bytes, 610 top-level blocks |
 

@@ -6,7 +6,7 @@
  * menu behind the grip (see block-menu.js).
  *
  * Note that reordering by drag triggers **no** re-serialization on save: the moved
- * block carries its original bytes along (see identity reconciliation). That is the
+ * block carries its original bytes along (see change detection by reference equality). That is the
  * core difference between this editor and the alternatives.
  */
 

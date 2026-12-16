@@ -1,5 +1,5 @@
 /**
- * Identity reconciliation and hidden-block placement.
+ * Change detection by reference equality and hidden-block placement.
  *
  * Placement rule — **stay at the original relative position**: each hidden block
  * remembers how many visible blocks preceded it (N) and is re-inserted after the Nth

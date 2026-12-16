@@ -48,29 +48,48 @@ to identical trees, so any serializer must pick one:
 impossible*. This is why "opened a file, changed nothing, and the diff is now noisy"
 is a recurring complaint against WYSIWYG Markdown editors.
 
-### Surgical splicing
+### Format-preserving save
 
-BlockMD uses the AST only to **locate** blocks, never to **produce** output.
+BlockMD never converts the whole syntax tree back to Markdown. It uses the tree only to find where each
+block starts and ends in the original file. On save, a block you did not edit is copied
+from the original file byte for byte, and only a block you edited is turned back into
+Markdown text.
+
+This is the approach that format-preserving tools for other file formats take. The
+JavaScript code-rewriting tool [recast](https://github.com/benjamn/recast) "reprints only
+those parts of the syntax tree that you modify"; the Python library
+[tomlkit](https://github.com/python-poetry/tomlkit) calls itself a "style-preserving TOML
+library". BlockMD applies the same idea to Markdown, one top-level block at a time.
 
 ```
-1. Parse   → mdast, each top-level node carrying its source offsets
-2. Edit    → reconcile old/new ProseMirror nodes by object identity
-3. Save    → untouched block  →  copy source.slice(start, end) verbatim
-             edited block     →  re-serialize only that block
+1. Parse   → a Markdown syntax tree (mdast); each top-level block records the
+             character offsets where it starts and ends in the file
+2. Compare → on save, compare the editor's blocks with the ones it was opened with
+             (see "change detection" below)
+3. Save    → unedited block  →  copy source.slice(start, end) unchanged
+             edited block    →  convert only that block back to Markdown
 ```
 
-A document opened and saved without edits is identical **by construction**, not by
-luck. And because ProseMirror nodes are persistent immutable structures, a block that
-was merely *moved* still matches by reference — so dragging a block to a new position
-re-serializes **nothing at all**.
+A document opened and saved without edits is therefore identical **because nothing is
+regenerated**, not because a serializer happened to reproduce the same text.
 
-Measured across 10 edit scenarios, blocks needing re-serialization:
+**Change detection.** The editor (ProseMirror) never modifies a block object in place:
+an edit creates a new object for the edited block and reuses the existing objects for
+every other block. So BlockMD finds the edited blocks by *reference equality*: a block
+whose object is the same one (`===`) that was loaded from the file is unedited. A block
+that was only *moved* is still the same object, so dragging a block to a new position
+regenerates **no Markdown at all**: its original bytes move with it.
 
-| | via step maps | via identity reconciliation | theoretical minimum |
+The alternative is ProseMirror's step maps, the record of which document positions each
+edit touched. Step maps mark every block whose position shifted, including blocks that
+were only moved. Measured across 10 edit scenarios, number of blocks that had to be
+regenerated as Markdown:
+
+| Scenario | Using step maps | Using reference equality | Blocks actually edited |
 |---|---|---|---|
 | Drag to reorder | 5 | **0** | 0 |
 | Delete a block | 3 | **0** | 0 |
-| Total | 27 | **8** | **8** |
+| All 10 scenarios | 27 | **8** | **8** |
 
 ## Current state
 
@@ -182,9 +201,10 @@ npm test
 
 ```
 src/
-  splice.js            Surgical splice layer: BOM, EOL, gaps, style inference
-  reconcile.js         Identity reconciliation (+ step-map fallback)
-  mapping.js           mdast ↔ ProseMirror mapping table and safety gate
+  splice.js            Format-preserving save: copies unedited blocks, keeps BOM,
+                       line endings, blank lines between blocks, per-block style
+  reconcile.js         Change detection by reference equality (+ step-map fallback)
+  mapping.js           mdast ↔ ProseMirror mapping table and pre-save check
   remark-config.js     Single source of truth for remark extensions
   milkdown-adapter.js  Editor-side plugins that keep both sides aligned
 app/
@@ -197,12 +217,12 @@ src-tauri/             Desktop shell: three byte-level file commands, nothing mo
 Two invariants hold the design together:
 
 1. **The editor never decides what gets saved.** It supplies node references for
-   reconciliation and serialized text for genuinely new blocks. Everything else comes
+   change detection and serialized text for genuinely new blocks. Everything else comes
    from the original bytes. Milkdown's own `getMarkdown()` was measured at 0/14 on
    byte fidelity across real-world READMEs, and it silently drops link definitions.
 
-2. **Both sides must parse identically.** The splice layer and the editor share one
-   remark configuration. When they disagree, block mapping skews and bytes get written
+2. **Both sides must parse identically.** The save layer (`src/splice.js`) and the editor
+   share one remark configuration. When they disagree, block mapping skews and bytes get written
    to the wrong place — so a mapping check runs before every save, validating both
    count and per-position type. If it fails, the save falls back to full
    re-serialization rather than risking misplaced content.

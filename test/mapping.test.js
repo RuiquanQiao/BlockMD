@@ -2,7 +2,7 @@
  * mdast ↔ ProseMirror mapping table.
  *
  * The point is not that correct inputs map correctly — it is that **incorrect ones
- * are caught**. An undetected skew makes the splice layer write block A's bytes into
+ * are caught**. An undetected skew makes the save layer write block A's bytes into
  * block B's position, which is the worst failure this project can have.
  */
 

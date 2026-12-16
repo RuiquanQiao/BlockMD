@@ -1,5 +1,5 @@
 /**
- * Document session: translates editor state into a plan for the splice layer.
+ * Document session: translates editor state into a plan for the save layer.
  *
  * Data flows one way, and never back:
  *
@@ -8,7 +8,7 @@
  *                     └─► editor (reads only; never decides what gets saved)
  *                            │ edits
  *                            ▼
- *                     identity reconciliation ──► save plan ──► MdDoc.save() ──► disk
+ *                     change detection by reference equality ──► save plan ──► MdDoc.save() ──► disk
  *
  * The editor's own `getMarkdown()` never participates in saving: measured across
  * real-world READMEs it preserved bytes 0 times out of 14, and it silently drops

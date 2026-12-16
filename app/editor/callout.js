@@ -7,8 +7,8 @@
  * Why this syntax: it is the only callout notation with wide support (GitHub,
  * Obsidian, GitLab, many static site generators), and to every other Markdown
  * parser it is simply a blockquote. That second property is what makes it safe here:
- * no remark plugin, no new node type, so the splice layer and the editor still
- * tokenize identically (iron rule 2 is untouched). A callout is a *view* of a
+ * no remark plugin, no new node type, so the save layer and the editor still
+ * tokenize identically (invariant 2 is untouched). A callout is a *view* of a
  * blockquote, applied with decorations; the document model never changes.
  *
  * One trap on the save path: Milkdown's serializer escapes the opening bracket

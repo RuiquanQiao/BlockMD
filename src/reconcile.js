@@ -1,5 +1,5 @@
 /**
- * Identity reconciliation — the primary dirty-detection strategy.
+ * Change detection by reference equality — the primary way to find edited blocks.
  *
  * ProseMirror nodes are persistent immutable structures: a node that was not modified
  * is still **the same object reference** after a transaction. Pairing old and new
@@ -42,7 +42,7 @@ export function reconcileByIdentity(oldNodes, newNodes) {
 }
 
 /**
- * Translate a reconciliation result into the shape the splice layer expects.
+ * Translate a reconciliation result into the shape the save layer expects.
  *
  * @param {{fromOld:(number|null)}[]} plan Output of reconcileByIdentity
  * @param {number[]} visibleBlockIndices Indices into MdDoc.blocks of the visible

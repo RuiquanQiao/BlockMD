@@ -9,7 +9,7 @@
  * For top-level blocks this plugin decides instead, the way Notion does: the drop
  * slot is the gap nearest the pointer (above a block's middle → before it), and a line
  * is drawn in that gap while dragging. The move re-inserts the same node object, so
- * the block keeps its original bytes (identity reconciliation). Nested drags — a list
+ * the block keeps its original bytes (change detection by reference equality). Nested drags — a list
  * item within its list — still use ProseMirror's handling.
  */
 

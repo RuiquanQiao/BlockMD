@@ -69,7 +69,7 @@ export const fixtures = [
   },
   {
     name: '12-reference-links',
-    why: 'link definitions — absent on the Milkdown side, held by the splice layer',
+    why: 'link definitions — absent on the Milkdown side, held by the save layer',
     src: 'See [the docs][docs] and [inline](https://example.com).\n\n[docs]: https://example.com/docs "Title Here"\n',
   },
   {

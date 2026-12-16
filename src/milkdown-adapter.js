@@ -3,7 +3,7 @@
  *
  * Sole responsibility: make the editor's remark tokenization match
  * `src/remark-config.js` exactly. Any divergence skews the mdast ↔ ProseMirror
- * block mapping, which makes the splice layer write bytes into the wrong position.
+ * block mapping, which makes the save layer write bytes into the wrong position.
  *
  * Usage:
  *   import { alignmentPlugins } from './milkdown-adapter.js';
@@ -21,7 +21,7 @@ import { groupContainers, containersToMarkdown } from './containers.js';
  * Mount remark-frontmatter into Milkdown's remark instance.
  *
  * Without it, `---\ntitle: x\n---` parses as three nodes on the editor side
- * (`hr + heading + heading`) while the splice layer sees a single `yaml` node —
+ * (`hr + heading + heading`) while the save layer sees a single `yaml` node —
  * an immediate mapping skew.
  */
 export const frontmatterRemark = $remark(
@@ -59,7 +59,7 @@ export const frontmatterNode = $nodeSchema('frontmatter', () => ({
   },
   toMarkdown: {
     // Present only to satisfy Milkdown's completeness requirement; real saves go
-    // through the splice layer and never take this path.
+    // through the save layer and never take this path.
     match: (node) => node.type.name === 'frontmatter',
     runner: (state, node) => {
       state.addNode('yaml', undefined, node.textContent);
@@ -117,7 +117,7 @@ export const mathBlockNode = $nodeSchema('math_block', () => ({
 
 /**
  * Toggles and columns (containers.js): regroup their sibling nodes exactly as the
- * splice layer does, and teach remark-stringify to write them back.
+ * save layer does, and teach remark-stringify to write them back.
  *
  * Both are atoms whose parts are kept as raw Markdown text — `body` for a toggle,
  * `columns` for a row. The app edits each part in a nested editor
@@ -184,7 +184,7 @@ export function readTopLevelTypes(ctx) {
 }
 
 /**
- * Read the editor document's top-level nodes, for identity reconciliation.
+ * Read the editor document's top-level nodes, for change detection by reference equality.
  * @param {object} ctx Milkdown ctx
  * @returns {object[]}
  */

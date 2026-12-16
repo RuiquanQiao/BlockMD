@@ -1,10 +1,10 @@
 /**
- * Build the editor's first document from the tree the splice layer already parsed,
+ * Build the editor's first document from the tree the save layer already parsed,
  * instead of parsing the same text a second time.
  *
  * Opening a file used to parse it twice: once for MdDoc (src/splice.js), once inside
  * Milkdown. On a 1 MB file each parse is most of a second (parity/feel.json:
- * large-file). Iron rule 2 says the two must tokenize identically; reusing the tree
+ * large-file). Invariant 2 says the two must tokenize identically; reusing the tree
  * makes that true by construction rather than by keeping two parsers in step.
  *
  * Milkdown's own remark transformers still run over it (they rewrite parts of the

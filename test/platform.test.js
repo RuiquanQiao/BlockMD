@@ -1,7 +1,7 @@
 /**
  * Layer 0 · the I/O boundary.
  *
- * The splice layer can only preserve bytes it is given. Two ordinary-looking choices
+ * The save layer can only preserve bytes it is given. Two ordinary-looking choices
  * in the file-reading path destroy them before `MdDoc` ever runs, and neither shows
  * up in any other test:
  *

@@ -158,7 +158,7 @@ function refresh() {
 
   const blocks = s.reused + s.fresh;
   el.blocks.textContent = `${blocks} ${blocks === 1 ? 'block' : 'blocks'}`;
-  el.hidden.textContent = s.hidden > 0 ? `${s.hidden} hidden block(s) held by splice layer` : '';
+  el.hidden.textContent = s.hidden > 0 ? `${s.hidden} ${s.hidden === 1 ? 'hidden block' : 'hidden blocks'} preserved` : '';
 
   if (showSource) {
     const out = session.save();
